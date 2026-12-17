@@ -1,0 +1,13 @@
+name: Test
+
+on:
+  push:
+
+jobs:
+  job1:
+    runs-on: windows-latest
+    steps:
+      - name: Test It Simply
+        shell: cmd
+        run: echo Hello, Hi
+  
