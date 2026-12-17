@@ -15,7 +15,7 @@ jobs:
           echo "Prabesh Upreti" > file.txt
           cat file.txt
           echo "I am learning GitHub Actions" >> file.txt
-          cat myfile.txt
+          cat file.txt
 
   info:
     runs-on: windows-latest
