@@ -11,8 +11,21 @@ jobs:
       - name: Print Hello World
         run: |
           echo "Hello World"
-          touch myfile.txt
-          echo "Prabesh Upreti" > myfile.txt
+          touch file.txt
+          echo "Prabesh Upreti" > file.txt
           cat myfile.txt
-          echo "I am learning GitHub Actions" >> myfile.txt
+          echo "I am learning GitHub Actions" >> file.txt
           cat myfile.txt
+
+  info:
+    runs-on: windows-latest
+
+    steps:
+      - name: Shell Configuration
+        shell: cmd
+        run: |
+          echo. data.txt
+          echo This file has a data. > data.txt
+          type data.txt
+
+
