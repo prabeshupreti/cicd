@@ -8,13 +8,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Print Hello World
+      - name: Print Hello World in Linux
         run: |
-          echo "Hello World"
+          echo Hello World
           touch file.txt
-          echo "Prabesh Upreti" > file.txt
+          echo Prabesh Upreti > file.txt
           cat file.txt
-          echo "I am learning GitHub Actions" >> file.txt
+          echo I am learning GitHub Actions >> file.txt
           cat file.txt
 
   info:
@@ -22,7 +22,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Shell Configuration
+      - name: Print Hello World in Windows
         shell: cmd
         run: |
           echo. data.txt
