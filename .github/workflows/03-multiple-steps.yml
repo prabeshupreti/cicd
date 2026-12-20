@@ -1,0 +1,16 @@
+name: 03 - Multiple Steps
+
+on:
+  push:
+
+jobs:
+  multiple-steps:
+    name: Run steps in order
+    runs-on: ubuntu-latest
+    steps:
+      - name: Step one - create a file
+        run: echo "Created by step one" > lesson.txt
+      - name: Step two - add another line
+        run: echo "Updated by step two" >> lesson.txt
+      - name: Step three - read the file
+        run: cat lesson.txt
