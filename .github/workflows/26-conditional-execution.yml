@@ -1,0 +1,37 @@
+name: 26 - Conditional Execution
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  demonstrate-conditions:
+    name: Demonstrate step conditions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: A successful step
+        id: success-step
+        run: echo "This step succeeds."
+      - name: Run after success
+        if: ${{ success() }}
+        run: echo "success() allowed this step to run."
+      - name: Intentionally fail but continue
+        id: expected-failure
+        continue-on-error: true
+        run: exit 1
+      - name: Run after failure
+        if: ${{ failure() }}
+        run: echo "failure() allowed this step to run."
+      - name: Always print a summary
+        if: ${{ always() }}
+        run: echo "always() allows this final step to run."
+
+  always-run-summary:
+    name: Always-run job summary
+    needs: demonstrate-conditions
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the previous job result
+        run: echo "The conditional job result was ${{ needs.demonstrate-conditions.result }}."
