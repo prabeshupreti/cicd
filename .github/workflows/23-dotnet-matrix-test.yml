@@ -1,0 +1,26 @@
+name: 23 - .NET Matrix Testing
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Test Calculator on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore dependencies
+        run: dotnet restore examples/Calculator/Calculator.sln
+      - name: Build the solution
+        run: dotnet build examples/Calculator/Calculator.sln --no-restore --configuration Release
+      - name: Run the unit tests
+        run: dotnet test examples/Calculator/Calculator.Tests/Calculator.Tests.csproj --no-build --configuration Release
