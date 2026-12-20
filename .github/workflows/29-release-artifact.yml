@@ -1,0 +1,32 @@
+name: 29 - Release Artifact
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/**'
+      - '.github/workflows/29-release-artifact.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build and upload a release artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish HelloWorld
+        run: dotnet publish examples/HelloWorld/HelloWorld.csproj --configuration Release --output release
+      - name: Upload the release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hello-world-release-${{ github.run_number }}
+          path: release
+          retention-days: 7
