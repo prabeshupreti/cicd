@@ -1,0 +1,17 @@
+name: 01 - Hello World
+
+on:
+  push:
+
+jobs:
+  hello-world:
+    name: Say hello
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print a greeting
+        run: echo "Hello World from GitHub Actions!"
+      - name: Print run information
+        run: |
+          echo "Operating system: $RUNNER_OS"
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch or ref: $GITHUB_REF_NAME"
