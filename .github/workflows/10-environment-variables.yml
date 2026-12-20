@@ -1,0 +1,24 @@
+name: 10 - Environment Variables
+
+on:
+  push:
+
+env:
+  WORKFLOW_VALUE: available-to-every-job
+
+jobs:
+  environment-demo:
+    name: Show variable scopes
+    runs-on: ubuntu-latest
+    env:
+      JOB_VALUE: available-to-every-step-in-this-job
+    steps:
+      - name: Read workflow and job variables
+        run: |
+          echo "Workflow value: $WORKFLOW_VALUE"
+          echo "Job value: $JOB_VALUE"
+      - name: Read a step-only variable
+        env:
+          STEP_VALUE: available-only-in-this-step
+        run: |
+          echo "Step value: $STEP_VALUE"
