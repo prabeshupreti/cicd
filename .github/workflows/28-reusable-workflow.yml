@@ -1,0 +1,33 @@
+name: 28 - Reusable .NET Build Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Build configuration
+        required: true
+        default: Release
+        type: string
+  workflow_call:
+    inputs:
+      configuration:
+        description: Build configuration
+        required: false
+        default: Release
+        type: string
+
+jobs:
+  build:
+    name: Build using a reusable workflow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore dependencies
+        run: dotnet restore examples/HelloWorld/HelloWorld.csproj
+      - name: Build HelloWorld
+        run: dotnet build examples/HelloWorld/HelloWorld.csproj --no-restore --configuration "${{ inputs.configuration }}"
