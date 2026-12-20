@@ -1,0 +1,19 @@
+name: 18 - .NET Build on Windows
+
+on:
+  push:
+
+jobs:
+  windows-build:
+    name: Build Calculator on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore dependencies
+        run: dotnet restore examples/Calculator/Calculator.sln
+      - name: Build the solution
+        run: dotnet build examples/Calculator/Calculator.sln --no-restore --configuration Release
