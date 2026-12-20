@@ -1,0 +1,18 @@
+name: 25 - Manual Workflow Trigger
+
+on:
+  workflow_dispatch:
+    inputs:
+      greeting:
+        description: Message to print
+        required: true
+        default: Hello from a manual run
+        type: string
+
+jobs:
+  manual-run:
+    name: Run with supplied input
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the input
+        run: echo "${{ inputs.greeting }}"
