@@ -1,0 +1,24 @@
+name: 11 - Job Outputs
+
+on:
+  push:
+
+jobs:
+  create-output:
+    name: Create an output
+    runs-on: ubuntu-latest
+    outputs:
+      greeting: ${{ steps.message.outputs.greeting }}
+    steps:
+      - name: Save a greeting to GITHUB_OUTPUT
+        id: message
+        run: echo "greeting=Hello from the first job" >> "$GITHUB_OUTPUT"
+
+  use-output:
+    name: Use the output in another job
+    needs: create-output
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the job output
+        run: |
+          echo "Received value: ${{ needs.create-output.outputs.greeting }}"
