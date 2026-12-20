@@ -1,0 +1,44 @@
+name: 08 - Hierarchical Jobs
+
+on:
+  push:
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build the example
+        run: echo "Build complete."
+
+  test:
+    name: Test
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test the example
+        run: echo "Tests complete after Build."
+
+  analysis:
+    name: Analysis
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Analyse the example
+        run: echo "Analysis complete after Build."
+
+  package:
+    name: Package
+    needs: [test, analysis]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Package the example
+        run: echo "Package complete after Test and Analysis."
+
+  deploy:
+    name: Deploy demonstration
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate deployment
+        run: echo "Deployment demonstration complete. No cloud service is used."
