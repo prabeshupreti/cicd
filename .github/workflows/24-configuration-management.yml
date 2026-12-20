@@ -1,0 +1,27 @@
+name: 24 - Configuration Management
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  show-configurations:
+    name: Show configuration for ${{ matrix.environment }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [Development, Testing, Production]
+    env:
+      APPLICATION_NAME: ${{ vars.APPLICATION_NAME || 'GitHub Actions Learning App' }}
+      DEMO_SECRET_CONFIGURED: ${{ secrets.DEMO_TOKEN != '' && 'yes' || 'no' }}
+    steps:
+      - name: Check out configuration files
+        uses: actions/checkout@v4
+      - name: Display the selected configuration
+        run: |
+          echo "Application: $APPLICATION_NAME"
+          echo "Environment: ${{ matrix.environment }}"
+          echo "Configuration file: configuration/appsettings.${{ matrix.environment }}.json"
+          echo "A demo secret is configured: $DEMO_SECRET_CONFIGURED"
+      - name: Display the configuration file
+        run: cat "configuration/appsettings.${{ matrix.environment }}.json"
