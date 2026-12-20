@@ -1,0 +1,27 @@
+name: 05 - Parallel Jobs
+
+on:
+  push:
+
+jobs:
+  inspect-files:
+    name: Inspect files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Count tracked files
+        run: git ls-files | wc -l
+
+  show-system:
+    name: Show system information
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print system information
+        run: uname -a
+
+  print-message:
+    name: Print a learning message
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print message
+        run: echo "Independent jobs may run at the same time."
