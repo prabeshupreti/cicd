@@ -1,0 +1,39 @@
+name: 07 - Multiple-Level Job Dependencies
+
+on:
+  push:
+
+jobs:
+  job-a:
+    name: Job A - Start
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Job A is complete."
+
+  job-b:
+    name: Job B - First branch
+    needs: job-a
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Job B depends on Job A."
+
+  job-c:
+    name: Job C - Second branch
+    needs: job-a
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Job C depends on Job A."
+
+  job-d:
+    name: Job D - Join branches
+    needs: [job-b, job-c]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Job D waits for both Job B and Job C."
+
+  job-e:
+    name: Job E - Finish
+    needs: job-d
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Job E depends on Job D."
