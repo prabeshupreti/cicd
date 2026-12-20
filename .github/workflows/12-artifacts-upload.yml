@@ -1,0 +1,17 @@
+name: 12 - Upload a Text Artifact
+
+on:
+  push:
+
+jobs:
+  upload-text:
+    name: Create and upload output.txt
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create output.txt
+        run: echo "This file was created by GitHub Actions." > output.txt
+      - name: Upload output.txt
+        uses: actions/upload-artifact@v4
+        with:
+          name: text-output
+          path: output.txt
