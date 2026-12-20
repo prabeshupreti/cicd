@@ -1,0 +1,24 @@
+name: 19 - Cross-Platform .NET Build and Test
+
+on:
+  push:
+
+jobs:
+  build-and-test:
+    name: Build and test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore Calculator dependencies
+        run: dotnet restore examples/Calculator/Calculator.sln
+      - name: Build Calculator
+        run: dotnet build examples/Calculator/Calculator.sln --no-restore --configuration Release
+      - name: Test Calculator
+        run: dotnet test examples/Calculator/Calculator.Tests/Calculator.Tests.csproj --no-build --configuration Release
