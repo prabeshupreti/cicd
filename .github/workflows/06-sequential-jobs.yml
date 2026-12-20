@@ -1,0 +1,28 @@
+name: 06 - Sequential Jobs
+
+on:
+  push:
+
+jobs:
+  prepare:
+    name: Prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare the lesson
+        run: echo "Preparation finished."
+
+  build:
+    name: Build after preparation
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build the example
+        run: echo "Build finished after prepare."
+
+  report:
+    name: Report after build
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the result
+        run: echo "Report finished after build."
