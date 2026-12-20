@@ -1,0 +1,18 @@
+name: 02 - Single Job
+
+on:
+  push:
+
+jobs:
+  learn-single-job:
+    name: Learn one job with several steps
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Show the current folder
+        run: pwd
+      - name: List repository files
+        run: ls -la
+      - name: Print a message
+        run: echo "This message ran inside one job."
