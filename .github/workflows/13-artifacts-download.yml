@@ -1,0 +1,30 @@
+name: 13 - Download an Artifact
+
+on:
+  push:
+
+jobs:
+  create-artifact:
+    name: Create the artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create a report
+        run: echo "This report will be passed to the next job." > report.txt
+      - name: Upload the report
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-for-download
+          path: report.txt
+
+  download-artifact:
+    name: Download and read the artifact
+    needs: create-artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the report
+        uses: actions/download-artifact@v4
+        with:
+          name: report-for-download
+          path: downloaded
+      - name: Display the report
+        run: cat downloaded/report.txt
