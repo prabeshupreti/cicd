@@ -1,0 +1,44 @@
+name: 15 - Multiple Artifacts
+
+on:
+  push:
+
+jobs:
+  create-artifacts:
+    name: Upload logs, reports, and build output
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create separate folders
+        run: |
+          mkdir -p logs reports build-output
+          echo "Example log" > logs/application.log
+          echo "Example report" > reports/test-report.txt
+          echo "Example binary placeholder" > build-output/application.txt
+      - name: Upload logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: logs
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: reports
+      - name: Upload build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-outputs
+          path: build-output
+
+  download-one-artifact:
+    name: Download only the reports artifact
+    needs: create-artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download reports
+        uses: actions/download-artifact@v4
+        with:
+          name: reports
+          path: downloaded-reports
+      - name: Display the report
+        run: cat downloaded-reports/test-report.txt
