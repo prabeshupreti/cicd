@@ -1,0 +1,23 @@
+name: 27 - Cache NuGet Packages
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-with-cache:
+    name: Restore .NET dependencies with a cache
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: examples/Calculator/**/*.csproj
+      - name: Restore dependencies
+        run: dotnet restore examples/Calculator/Calculator.sln
+      - name: Build the solution
+        run: dotnet build examples/Calculator/Calculator.sln --no-restore --configuration Release
