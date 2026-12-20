@@ -1,0 +1,25 @@
+name: 09 - Variables
+
+on:
+  push:
+
+env:
+  COURSE_NAME: GitHub Actions Fundamentals
+  LESSON_NUMBER: "9"
+
+jobs:
+  show-variables:
+    name: Show custom and GitHub variables
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print custom variables
+        run: |
+          echo "Course: $COURSE_NAME"
+          echo "Lesson: $LESSON_NUMBER"
+      - name: Print predefined GitHub variables
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Ref: $GITHUB_REF"
+          echo "Commit: $GITHUB_SHA"
+          echo "Actor: $GITHUB_ACTOR"
+          echo "Runner OS: $RUNNER_OS"
