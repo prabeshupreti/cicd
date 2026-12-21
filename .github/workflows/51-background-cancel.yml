@@ -1,0 +1,31 @@
+name: 51 - Cancel a background step
+
+on:
+  workflow_dispatch:
+
+jobs:
+  cancel-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Start a monitor
+        id: monitor
+        run: |
+          trap 'echo "monitor cleanup ran"' TERM EXIT
+          while true; do
+            echo "monitor is watching"
+            sleep 2
+          done
+        background: true
+
+      - name: Run the main task
+        run: |
+          echo "main task started"
+          sleep 4
+          echo "main task finished"
+
+      - name: Stop the monitor
+        cancel: monitor
+
+      - name: Confirm the job can continue
+        run: echo "The background monitor has been stopped."
