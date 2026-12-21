@@ -1,0 +1,26 @@
+name: 46 - Write a Composite Action
+
+on:
+  push:
+    paths:
+      - '.github/actions/learning-summary/**'
+      - '.github/workflows/46-write-composite-action.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  use-custom-action:
+    name: Use the repository-local composite Action
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Generate a learning summary
+        id: summary
+        uses: ./.github/actions/learning-summary
+        with:
+          topic: Building a reusable composite Action
+      - name: Read the custom Action output
+        run: cat "${{ steps.summary.outputs.summary_file }}"
