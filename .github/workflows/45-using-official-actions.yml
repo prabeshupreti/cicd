@@ -1,0 +1,37 @@
+name: 45 - Using Official Actions
+
+on:
+  push:
+    paths:
+      - '.github/workflows/45-using-official-actions.yml'
+      - 'examples/StaticSite/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-actions:
+    name: Compose packaged Actions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository files
+        uses: actions/checkout@v6
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Show the installed SDK
+        run: dotnet --version
+      - name: Upload a folder as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: action-showcase-site
+          path: examples/StaticSite
+      - name: Download the artifact into a new folder
+        uses: actions/download-artifact@v4
+        with:
+          name: action-showcase-site
+          path: downloaded-site
+      - name: Inspect the Action output
+        run: find downloaded-site -maxdepth 2 -type f -print
