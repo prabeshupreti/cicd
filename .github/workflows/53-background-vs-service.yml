@@ -1,0 +1,38 @@
+name: 53 - Background process versus service
+
+on:
+  workflow_dispatch:
+
+jobs:
+  background-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start a local HTTP server
+        id: web
+        run: python3 -m http.server 8765
+        background: true
+
+      - name: Use the server while it is running
+        run: curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/
+
+      - name: Stop the local server
+        cancel: web
+
+  redis-service:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Query the runner-managed service
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes redis-tools
+          redis-cli -h 127.0.0.1 ping
