@@ -1,0 +1,25 @@
+name: 35 - Concurrency Control
+
+on:
+  push:
+    paths:
+      - '.github/workflows/35-concurrency.yml'
+  pull_request:
+    paths:
+      - '.github/workflows/35-concurrency.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  demonstrate:
+    name: Show the active run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the run identity
+        run: |
+          echo "Run: $GITHUB_RUN_ID"
+          echo "Ref: $GITHUB_REF"
+          echo "Older runs in the same group are canceled when a newer run starts."
