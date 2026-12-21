@@ -1,0 +1,32 @@
+name: 39 - Docker Build Cache
+
+on:
+  push:
+    paths:
+      - 'examples/StaticSite/**'
+      - '.github/workflows/39-docker-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-image:
+    name: Build the static site image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Build without publishing
+        uses: docker/build-push-action@v7
+        with:
+          context: ./examples/StaticSite
+          load: true
+          push: false
+          tags: learning-static-site:local
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Inspect the local image
+        run: docker image inspect learning-static-site:local --format '{{.Id}}'
