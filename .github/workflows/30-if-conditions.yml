@@ -1,0 +1,41 @@
+name: 30 - Advanced if Conditions
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_optional:
+        description: Run the optional job?
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  evaluate:
+    name: Evaluate the input
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.decision.outputs.should_run }}
+    steps:
+      - name: Convert the input into a job output
+        id: decision
+        env:
+          RUN_OPTIONAL: ${{ inputs.run_optional }}
+        run: echo "should_run=$RUN_OPTIONAL" >> "$GITHUB_OUTPUT"
+
+  optional-job:
+    name: Optional job
+    needs: evaluate
+    if: ${{ needs.evaluate.outputs.should_run == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run only when the condition is true
+        run: echo "The optional job ran because the input was true."
+
+  summary:
+    name: Always summarize the decision
+    needs: [evaluate, optional-job]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain the result
+        run: echo "The optional job result was ${{ needs.optional-job.result }}."
