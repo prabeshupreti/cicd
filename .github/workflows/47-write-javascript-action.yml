@@ -1,0 +1,26 @@
+name: 47 - Write a JavaScript Action
+
+on:
+  push:
+    paths:
+      - '.github/actions/hello-javascript/**'
+      - '.github/workflows/47-write-javascript-action.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  use-javascript-action:
+    name: Use the repository-local JavaScript Action
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Run the custom Action
+        id: hello
+        uses: ./.github/actions/hello-javascript
+        with:
+          who-to-greet: GitHub Actions learner
+      - name: Read the Action output
+        run: echo "${{ steps.hello.outputs.greeting }}"
