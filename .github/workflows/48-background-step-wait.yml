@@ -1,0 +1,27 @@
+name: 48 - Background step and wait
+
+on:
+  workflow_dispatch:
+
+jobs:
+  background-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start a short background worker
+        id: worker
+        run: |
+          sleep 3
+          echo "background-result=ready" >> "$GITHUB_OUTPUT"
+          echo "worker finished" > background-result.txt
+        background: true
+
+      - name: Do foreground work while the worker runs
+        run: echo "The foreground step can run immediately."
+
+      - name: Wait for the worker
+        wait: worker
+
+      - name: Read the completed result
+        run: |
+          cat background-result.txt
+          echo "Worker output: ${{ steps.worker.outputs.background-result }}"
