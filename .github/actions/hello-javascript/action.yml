@@ -1,0 +1,13 @@
+name: Hello JavaScript Action
+description: Greet a person from a local JavaScript Action.
+inputs:
+  who-to-greet:
+    description: Person to greet
+    required: true
+    default: World
+outputs:
+  greeting:
+    description: Generated greeting
+runs:
+  using: node24
+  main: index.js
