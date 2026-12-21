@@ -1,0 +1,19 @@
+name: 42 - OIDC Identity
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  inspect-oidc-context:
+    name: Confirm an OIDC request context exists
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the short-lived identity interface
+        run: |
+          test -n "$ACTIONS_ID_TOKEN_REQUEST_URL" || { echo "OIDC request URL is not available." >&2; exit 1; }
+          echo "OIDC is available to this job. The token is intentionally not requested or printed."
+          echo "A cloud provider still needs a trust policy for this repository, branch, and environment."
