@@ -1,0 +1,21 @@
+name: 41 - Least Privilege Permissions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-safe-default:
+    name: Use a read-only token boundary
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out with read permission
+        uses: actions/checkout@v4
+      - name: Explain the permission boundary
+        run: |
+          echo "This job can read repository contents."
+          echo "The GITHUB_TOKEN value is never printed."
