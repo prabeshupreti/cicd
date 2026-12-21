@@ -1,0 +1,1 @@
+Artifacts are files that a workflow stores so another job or person can download them.

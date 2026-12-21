@@ -56,6 +56,7 @@ The Calculator project intentionally keeps the implementation small. `Calculator
 .github/workflows/       One small workflow per GitHub Actions concept
 examples/HelloWorld/     .NET 10 console application
 examples/Calculator/     .NET 10 console application and xUnit tests
+artifacts/               Sample files for artifact lessons
 configuration/           Development, Testing, and Production examples
 LEARNING-GUIDE.md        Progressive lesson plan for instructors and students
 presentations/concepts/  One interactive HTML lesson per numbered concept
