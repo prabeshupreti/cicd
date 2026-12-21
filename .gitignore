@@ -1,0 +1,8 @@
+.DS_Store
+.pptx-build/
+presentation_assets/
+presentations/
+output/
+
+**/bin/
+**/obj/
