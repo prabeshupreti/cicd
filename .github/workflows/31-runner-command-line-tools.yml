@@ -1,0 +1,46 @@
+name: 31 - Runner Command-Line Tools
+
+on:
+  push:
+    paths:
+      - '.github/workflows/31-runner-command-line-tools.yml'
+  workflow_dispatch:
+
+jobs:
+  ubuntu-tools:
+    name: Bash tools on Ubuntu
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Use Linux command-line tools
+        shell: bash
+        run: |
+          echo "Runner: $RUNNER_OS"
+          echo "Current directory with pwd:"
+          pwd
+          echo "Repository files with ls:"
+          ls -la
+          touch command-output.txt
+          echo "Created by Bash on Ubuntu" > command-output.txt
+          echo "File contents with cat:"
+          cat command-output.txt
+
+  windows-tools:
+    name: PowerShell tools on Windows
+    runs-on: windows-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Use Windows command-line tools
+        shell: pwsh
+        run: |
+          Write-Host "Runner: $env:RUNNER_OS"
+          Write-Host "Current directory with pwd:"
+          pwd
+          Write-Host "Repository files with dir:"
+          dir
+          New-Item -Path command-output.txt -ItemType File -Force | Out-Null
+          "Created by PowerShell on Windows" | Set-Content command-output.txt
+          Write-Host "File contents with cat:"
+          cat command-output.txt
