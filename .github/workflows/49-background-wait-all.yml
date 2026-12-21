@@ -1,0 +1,26 @@
+name: 49 - Wait for all background steps
+
+on:
+  workflow_dispatch:
+
+jobs:
+  background-workers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run worker A
+        run: |
+          sleep 2
+          echo "worker A complete" > worker-a.txt
+        background: true
+
+      - name: Run worker B
+        run: |
+          sleep 3
+          echo "worker B complete" > worker-b.txt
+        background: true
+
+      - name: Wait for every active worker
+        wait-all:
+
+      - name: Report both results
+        run: cat worker-a.txt worker-b.txt
