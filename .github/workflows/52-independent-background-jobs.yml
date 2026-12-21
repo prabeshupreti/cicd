@@ -1,0 +1,29 @@
+name: 52 - Independent background jobs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  linux-task:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run the Linux task
+        run: |
+          sleep 2
+          echo "Linux job completed on $RUNNER_OS"
+
+  windows-task:
+    runs-on: windows-latest
+    steps:
+      - name: Run the Windows task
+        shell: pwsh
+        run: |
+          Start-Sleep -Seconds 2
+          "Windows job completed on $env:RUNNER_OS"
+
+  report:
+    runs-on: ubuntu-latest
+    needs: [linux-task, windows-task]
+    steps:
+      - name: Join both job results
+        run: echo "Both independent jobs completed; this job was released by needs."
