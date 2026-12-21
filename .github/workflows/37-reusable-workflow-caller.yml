@@ -1,0 +1,23 @@
+name: 37 - Reusable Workflow Caller
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Configuration passed to the reusable workflow
+        required: true
+        default: Release
+        type: choice
+        options:
+          - Debug
+          - Release
+
+permissions:
+  contents: read
+
+jobs:
+  call-build:
+    name: Call the reusable .NET build
+    uses: ./.github/workflows/28-reusable-workflow.yml
+    with:
+      configuration: ${{ inputs.configuration }}
