@@ -1,0 +1,27 @@
+name: 44 - Job Summaries and Annotations
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  explain-run:
+    name: Write a human-friendly run summary
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add a Markdown summary
+        run: |
+          {
+            echo '# Learning run summary'
+            echo
+            echo '| Field | Value |'
+            echo '| --- | --- |'
+            echo "| Runner | $RUNNER_OS |"
+            echo "| Commit | $GITHUB_SHA |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Add visible annotations
+        run: |
+          echo "::notice title=Summary::The Markdown summary is available in the run page."
+          echo "::warning title=Practice::Warnings draw attention without failing this job."
