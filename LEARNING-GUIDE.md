@@ -482,15 +482,15 @@ Use the lessons in order. Ask students to run a workflow, inspect its logs, chan
 
 **Exercise:** Add a third worker and include its output in the report.
 
-## Lesson 37: `parallel` Step Groups
+## Lesson 37: Parallel Step Groups
 
 **Objectives:** Run a self-contained set of independent steps concurrently.
 
 **Workflow:** `.github/workflows/50-parallel-steps.yml`
 
-**What it does:** The `parallel` group runs three tasks together and implicitly waits before the final report step.
+**What it does:** Three tasks start together with `background: true`, and a single `wait: [inspect-files, check-system, prepare-notes]` joins the group before the final report step.
 
-**Important YAML:** `parallel` is shorthand for background steps followed by a join. Use it for a bounded group; use `background` when you need to reference, wait for, or cancel a process later.
+**Important YAML:** A parallel group is background steps followed by one `wait` that lists every id in the group. GitHub documents a `parallel:` shorthand for this, but the workflow parser currently rejects it with "Unexpected value 'parallel'", so this lesson uses the supported keys. Use `wait-all` instead when you want every active background step, not a named group.
 
 **Exercise:** Add a documentation task to the group and explain why the final step sees all three files.
 
