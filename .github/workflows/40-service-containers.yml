@@ -1,0 +1,35 @@
+name: 40 - Service Containers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration-check:
+    name: Connect to Redis from a container job
+    runs-on: ubuntu-latest
+    container: node:22-bookworm
+    services:
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Check the Redis service hostname
+        run: |
+          node <<'NODE'
+          const net = require('net');
+          const socket = net.createConnection({ host: 'redis', port: 6379 });
+          socket.setTimeout(5000);
+          socket.on('connect', () => {
+            console.log('Redis service is reachable at hostname redis.');
+            socket.end();
+          });
+          socket.on('timeout', () => { console.error('Redis connection timed out.'); process.exit(1); });
+          socket.on('error', (error) => { console.error(error.message); process.exit(1); });
+          NODE
