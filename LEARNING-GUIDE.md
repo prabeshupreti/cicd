@@ -225,3 +225,307 @@ Use the lessons in order. Ask students to run a workflow, inspect its logs, chan
 **Walk-through:** Treat workflow 22 as CI. Treat workflow 29 as a safe CD-style delivery step because it produces a versioned, downloadable package without needing cloud credentials.
 
 **Exercise:** Add a Calculator publish artifact and define when it should be produced.
+
+## Lesson 17: Advanced `if` Conditions
+
+**Objectives:** Use manual boolean inputs, job outputs, job-level `if`, `needs`, and `always()` to control a workflow graph.
+
+**Workflow:** `.github/workflows/30-if-conditions.yml`
+
+**What it does:** Evaluates a manual input, conditionally runs an optional job, and always prints a summary even when the optional job is skipped.
+
+**Important YAML:** `if` can guard a step or a job. `needs` exposes a previous job's outputs and result. `always()` is useful for summaries and cleanup.
+
+**Walk-through:** Run the workflow once with `run_optional` false and once with true. Compare the skipped and successful job states.
+
+**Exercise:** Add a second condition that only permits the optional job on the `main` branch.
+
+## Lesson 18: Runner Command-Line Tools
+
+**Objectives:** Use shell commands on the operating system that actually runs a job.
+
+**Workflow:** `.github/workflows/31-runner-command-line-tools.yml`
+
+**What it does:** Runs Bash commands on Ubuntu and PowerShell commands on Windows, including `pwd`, `ls`, `dir`, `echo`, `cat`, and file creation commands.
+
+**Important YAML:** `runs-on` selects the operating system. Ubuntu uses Bash by default; Windows uses PowerShell. `shell` can make that choice explicit.
+
+**Walk-through:** Compare `pwd` with `Get-Location`, `ls` with `Get-ChildItem`/`dir`, `cat` with `Get-Content`, and `touch` with `New-Item`.
+
+**Exercise:** Add a nested folder on both runners, create a file inside it, then list and read that file with the native shell commands.
+
+## Lesson 19: Sparrow SMS in Nepal
+
+**Objectives:** Send one controlled SMS through an external API without committing credentials or accidentally sending messages on every push.
+
+**Workflow:** `.github/workflows/32-sparrow-sms.yml`
+
+**What it does:** Runs only through `workflow_dispatch`, validates one 10-digit recipient, requires explicit confirmation, and POSTs `token`, `from`, `to`, and `text` to Sparrow SMS.
+
+**Important YAML:** Store `SPARROW_SMS_TOKEN` as a GitHub secret and `SPARROW_SMS_SENDER` as a repository variable. Never expose the token in source, logs, or a browser-side HTML page.
+
+**Walk-through:** Configure the secret and sender only after obtaining Sparrow credentials and permission to message the recipient. Start with a number you control and a short test message.
+
+**Exercise:** Add a dry-run input that prints the request shape without calling the API, then require an explicit send confirmation.
+
+## Lesson 20: Host HTML on Azure
+
+**Objectives:** Deploy a static HTML site to Azure Static Web Apps using a deployment token stored in GitHub Secrets.
+
+**Workflow:** `.github/workflows/33-host-html-azure.yml`
+
+**What it does:** Manually deploys `examples/StaticSite/` with the official `Azure/static-web-apps-deploy` action after a confirmation input is set to true.
+
+**Important YAML:** `app_location` identifies the static site. `AZURE_STATIC_WEB_APPS_API_TOKEN` belongs in GitHub Secrets. The workflow uses an environment so approvals can be added before deployment.
+
+**Walk-through:** Create an Azure Static Web App, add its deployment token as a secret, then run the workflow manually.
+
+**Exercise:** Change `index.html`, add a custom 404 page, and deploy again.
+
+## Lesson 21: Host HTML on AWS S3
+
+**Objectives:** Upload static HTML to S3 using GitHub OIDC and a least-privilege IAM role instead of long-lived access keys.
+
+**Workflow:** `.github/workflows/34-host-html-aws.yml`
+
+**What it does:** Manually assumes an AWS role with `id-token: write`, then runs `aws s3 sync` for `examples/StaticSite/`.
+
+**Important YAML:** The IAM role trust policy must restrict the GitHub repository and branch. `AWS_DEPLOY_ROLE_ARN` is a secret, `AWS_STATIC_SITE_BUCKET` is a repository variable, and the role should allow only the required bucket actions.
+
+**Walk-through:** Configure the GitHub OIDC provider, IAM trust policy, role permissions, bucket, and optional static website/CloudFront settings before running the workflow.
+
+**Exercise:** Add CloudFront and invalidate only changed paths after the S3 sync.
+
+## Lesson 22: Concurrency Control
+
+**Objectives:** Prevent stale workflow runs from consuming resources or racing with newer runs.
+
+**Workflow:** `.github/workflows/35-concurrency.yml`
+
+**What it does:** Uses a concurrency group based on workflow and ref, canceling an older in-progress run when a newer run starts.
+
+**Important YAML:** `concurrency.group` defines the lock; `cancel-in-progress: true` removes stale work.
+
+**Exercise:** Change the group to include an environment name and explain when cancellation is safe.
+
+## Lesson 23: Protected Environments
+
+**Objectives:** Put human approval and deployment secrets at an environment boundary.
+
+**Workflow:** `.github/workflows/36-protected-environment.yml`
+
+**What it does:** Targets a `production` environment only after a manual confirmation input. Repository settings can add required reviewers and wait timers.
+
+**Important YAML:** `environment.name` connects a job to environment protection rules. Configure approvals in GitHub settings, not in a shell script.
+
+**Exercise:** Add a `staging` environment and require approval only for production.
+
+## Lesson 24: Reusable Workflow Callers
+
+**Objectives:** Call a reusable workflow and pass typed inputs from an orchestration workflow.
+
+**Workflow:** `.github/workflows/37-reusable-workflow-caller.yml`
+
+**What it does:** Calls workflow 28 and passes `Debug` or `Release` as its configuration input.
+
+**Important YAML:** A job-level `uses` calls a reusable workflow; `with` supplies its `workflow_call` inputs.
+
+**Exercise:** Add a second caller that passes Debug and compare its build output.
+
+## Lesson 25: Composite Actions
+
+**Objectives:** Package repeated steps into a local Action.
+
+**Workflow:** `.github/workflows/38-composite-action.yml`
+
+**What it does:** Calls `.github/actions/greet/action.yml`, which defines a composite Action with an input.
+
+**Important YAML:** `runs.using: composite` and `shell` define the local Action's execution model.
+
+**Exercise:** Add an optional greeting input and produce a second output file.
+
+## Lesson 26: Docker Buildx and Cache
+
+**Objectives:** Build a container image, use Buildx cache, and separate building from publishing.
+
+**Workflow:** `.github/workflows/39-docker-build.yml`
+
+**What it does:** Builds the static site Dockerfile, exports cache to GitHub Actions cache, loads the image locally, and inspects it. It does not push to a registry.
+
+**Important YAML:** `load: true` makes the image available to Docker on the runner; `cache-from` and `cache-to` speed up later builds.
+
+**Exercise:** Add a second platform only after the single-platform build is understood.
+
+## Lesson 27: Container Jobs and Services
+
+**Objectives:** Run a job inside a container and connect it to a service container.
+
+**Workflow:** `.github/workflows/40-service-containers.yml`
+
+**What it does:** Runs Node inside a job container and checks a Redis service through the hostname `redis`.
+
+**Important YAML:** `container` defines the job environment; `services` starts dependency containers on the job network; health options help the service become ready.
+
+**Exercise:** Add a second service and document its hostname and port.
+
+## Lesson 28: Least-Privilege Permissions
+
+**Objectives:** Reduce the automatic `GITHUB_TOKEN` permissions to the minimum required.
+
+**Workflow:** `.github/workflows/41-permissions.yml`
+
+**What it does:** Uses `contents: read` for checkout and keeps the token value out of logs.
+
+**Important YAML:** `permissions` can be set at workflow or job scope. Start with read-only access and add only the permission a specific API call needs.
+
+**Exercise:** Add a separate job with one narrowly justified extra permission.
+
+## Lesson 29: OpenID Connect Identity
+
+**Objectives:** Understand how a workflow receives a short-lived identity for a cloud provider.
+
+**Workflow:** `.github/workflows/42-oidc-identity.yml`
+
+**What it does:** Confirms that the OIDC request interface is available without requesting, printing, or exchanging a token.
+
+**Important YAML:** `id-token: write` permits an OIDC token request; the cloud provider still needs a trust policy constrained to repository, branch, and environment claims.
+
+**Exercise:** Connect the diagnostic to a sandbox read-only cloud role.
+
+## Lesson 30: Scheduled Automation
+
+**Objectives:** Use cron schedules and understand UTC timing.
+
+**Workflow:** `.github/workflows/43-scheduled-workflow.yml`
+
+**What it does:** Runs at 02:17 UTC on weekdays and also supports a manual test run.
+
+**Important YAML:** `schedule.cron` uses five-field POSIX cron in UTC. Keep `workflow_dispatch` so changes can be tested immediately.
+
+**Exercise:** Change the schedule to weekly and document its UTC time.
+
+## Lesson 31: Job Summaries and Annotations
+
+**Objectives:** Make run results easier to review than raw log output.
+
+**Workflow:** `.github/workflows/44-summaries-and-annotations.yml`
+
+**What it does:** Writes a Markdown table to `$GITHUB_STEP_SUMMARY` and emits notice and warning annotations.
+
+**Important YAML:** `$GITHUB_STEP_SUMMARY` creates a run-page summary; workflow commands such as `::notice::` annotate logs and the Actions UI.
+
+**Exercise:** Add a table row for the workflow ref and the final job result.
+
+## Lesson 32: Using Official Actions
+
+**Objectives:** Read an Action's purpose, configure its inputs, and consume its outputs.
+
+**Workflow:** `.github/workflows/45-using-official-actions.yml`
+
+**What it does:** Composes `actions/checkout`, `actions/setup-dotnet`, `actions/upload-artifact`, and `actions/download-artifact` in one job.
+
+**Important YAML:** `uses` selects the packaged Action; `with` supplies inputs; step IDs expose outputs through `steps.<id>.outputs` when an Action provides them.
+
+**Walk-through:** Open each Action's README, identify required inputs, and compare the uploaded artifact with the downloaded folder.
+
+**Exercise:** Replace the uploaded folder with test results and explain each Action's input and output contract.
+
+## Lesson 33: Writing a Composite Action
+
+**Objectives:** Create a repository-local Action with inputs, steps, and outputs.
+
+**Workflow:** `.github/workflows/46-write-composite-action.yml`
+
+**What it does:** Calls `.github/actions/learning-summary/action.yml`, which writes a Markdown summary and returns its file path.
+
+**Important YAML:** `action.yml` uses `runs.using: composite`; outputs map to a step output with `value: ${{ steps.<id>.outputs.<name> }}`.
+
+**Walk-through:** Read the Action metadata, follow the `uses: ./...` path, and inspect the output consumed by the next step.
+
+**Exercise:** Add an author input and include it in the generated summary.
+
+## Lesson 34: Writing a JavaScript Action
+
+**Objectives:** Build a code-based Action with Node.js, metadata, an input, and a workflow output.
+
+**Workflow:** `.github/workflows/47-write-javascript-action.yml`
+
+**What it does:** Calls `.github/actions/hello-javascript/action.yml`, which runs `index.js` with the Node 24 runtime and writes a greeting to `GITHUB_OUTPUT`.
+
+**Important YAML:** JavaScript Action metadata declares `runs.using`, `runs.main`, inputs, and outputs. The JavaScript file must be included with the Action when it is used.
+
+**Walk-through:** Trace the input environment variable `INPUT_WHO_TO_GREET`, the JavaScript output command, and the caller's `steps.hello.outputs.greeting` expression.
+
+**Exercise:** Add a debug input and emit debug information without printing secrets.
+
+## Lesson 35: Background Steps and `wait`
+
+**Objectives:** Start work asynchronously, keep the foreground moving, and synchronize on a named step.
+
+**Workflow:** `.github/workflows/48-background-step-wait.yml`
+
+**What it does:** A short worker runs with `background: true`; the next step runs immediately; `wait: worker` blocks until the worker has completed.
+
+**Important YAML:** The background step needs a stable `id`. After `wait`, files and outputs from that step are safe to consume.
+
+**Exercise:** Replace the sleep-based worker with a small build or report command.
+
+## Lesson 36: `wait-all` for Multiple Workers
+
+**Objectives:** Coordinate several background steps without naming each one in a join step.
+
+**Workflow:** `.github/workflows/49-background-wait-all.yml`
+
+**What it does:** Two independent workers create files at different speeds, then `wait-all` holds the report until both are complete.
+
+**Important YAML:** `wait-all:` has no value. It joins all active background steps and fails if one of them fails.
+
+**Exercise:** Add a third worker and include its output in the report.
+
+## Lesson 37: `parallel` Step Groups
+
+**Objectives:** Run a self-contained set of independent steps concurrently.
+
+**Workflow:** `.github/workflows/50-parallel-steps.yml`
+
+**What it does:** The `parallel` group runs three tasks together and implicitly waits before the final report step.
+
+**Important YAML:** `parallel` is shorthand for background steps followed by a join. Use it for a bounded group; use `background` when you need to reference, wait for, or cancel a process later.
+
+**Exercise:** Add a documentation task to the group and explain why the final step sees all three files.
+
+## Lesson 38: Canceling a Background Step
+
+**Objectives:** Give a long-running process a deliberate lifecycle end.
+
+**Workflow:** `.github/workflows/51-background-cancel.yml`
+
+**What it does:** A monitor runs beside the main task, then `cancel: monitor` sends it a termination signal before the job continues.
+
+**Important YAML:** The `cancel` value is the background step's `id`. Use it for watchers, log tails, and local servers that should stop after the task under test finishes.
+
+**Exercise:** Add a shell `trap` cleanup message and verify it appears when the monitor is canceled.
+
+## Lesson 39: Independent Jobs versus Background Steps
+
+**Objectives:** Distinguish workflow-level parallel jobs from asynchronous steps inside one job.
+
+**Workflow:** `.github/workflows/52-independent-background-jobs.yml`
+
+**What it does:** Linux and Windows jobs can start independently on separate runners, while a report job waits for both through `needs`.
+
+**Important YAML:** Background steps share one job workspace. Jobs do not share a filesystem; use artifacts or outputs when data must cross the runner boundary.
+
+**Exercise:** Upload a result from each job and download both in the report job.
+
+## Lesson 40: Background Process versus Service Container
+
+**Objectives:** Choose between explicit process lifecycle control and a runner-managed dependency.
+
+**Workflow:** `.github/workflows/53-background-vs-service.yml`
+
+**What it does:** One job starts a local HTTP server with `background: true`, uses it, and cancels it. A second job receives Redis through `services` with a health check.
+
+**Important YAML:** A background process is a step you start and stop. A service container is a named dependency whose lifecycle and network setup are managed by the runner.
+
+**Exercise:** Add a second service and document its hostname, port, and health command.
