@@ -58,13 +58,14 @@ examples/HelloWorld/     .NET 10 console application
 examples/Calculator/     .NET 10 console application and xUnit tests
 configuration/           Development, Testing, and Production examples
 LEARNING-GUIDE.md        Progressive lesson plan for instructors and students
+presentations/concepts/  One interactive HTML lesson per numbered concept
 ```
 
 The original `linux-basic.yml`, `windows-basic.yml`, and `step-by-step-job-basic.yml` examples are retained. The numbered workflows are the recommended teaching path because their names show the progression clearly.
 
 ## Presentation materials
 
-Interactive presentation files are maintained locally as optional study materials and are intentionally excluded from the GitHub repository. The repository itself contains the complete runnable workflows, examples, configuration files, and learning guide.
+The repository includes one detailed interactive HTML lesson per numbered concept in [`presentations/concepts/`](presentations/concepts/). PPTX files, overview exports, and design build assets are intentionally excluded. Each lesson is self-contained and includes animated scenes, YAML explanation, clickable concept nodes, modal details, run simulation, practice prompts, keyboard navigation, touch swiping, parallax geometry, fullscreen mode, and responsive layouts.
 
 ## Using GitHub Actions
 

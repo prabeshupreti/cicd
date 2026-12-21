@@ -1,7 +1,10 @@
 .DS_Store
 .pptx-build/
 presentation_assets/
-presentations/
+presentations/*
+!presentations/concepts/
+!presentations/concepts/**
+presentations/concepts/*.mjs
 output/
 
 **/bin/
