@@ -1,0 +1,51 @@
+name: 32 - Sparrow SMS Nepal
+
+on:
+  workflow_dispatch:
+    inputs:
+      recipient:
+        description: Authorized 10-digit Nepali mobile number
+        required: true
+        type: string
+      message:
+        description: SMS text to send
+        required: true
+        default: GitHub Actions says hello from Nepal.
+        type: string
+      confirm_send:
+        description: Confirm that this run may send one real SMS
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  send-sms:
+    name: Send one Sparrow SMS
+    if: ${{ inputs.confirm_send == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate the recipient
+        env:
+          RECIPIENT: ${{ inputs.recipient }}
+        run: |
+          if [[ ! "$RECIPIENT" =~ ^[0-9]{10}$ ]]; then
+            echo "Use one 10-digit recipient number." >&2
+            exit 1
+          fi
+      - name: Send through Sparrow SMS
+        env:
+          SPARROW_TOKEN: ${{ secrets.SPARROW_SMS_TOKEN }}
+          SPARROW_SENDER: ${{ vars.SPARROW_SMS_SENDER }}
+          RECIPIENT: ${{ inputs.recipient }}
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          test -n "$SPARROW_TOKEN" || { echo "Add SPARROW_SMS_TOKEN as a GitHub secret." >&2; exit 1; }
+          test -n "$SPARROW_SENDER" || { echo "Add SPARROW_SMS_SENDER as a repository variable." >&2; exit 1; }
+          echo "::add-mask::$SPARROW_TOKEN"
+          curl --fail-with-body --silent --show-error --request POST \
+            --url "https://api.sparrowsms.com/v2/sms/" \
+            --form-string "token=$SPARROW_TOKEN" \
+            --form-string "from=$SPARROW_SENDER" \
+            --form-string "to=$RECIPIENT" \
+            --form-string "text=$MESSAGE"
