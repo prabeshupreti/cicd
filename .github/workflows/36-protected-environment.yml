@@ -1,0 +1,25 @@
+name: 36 - Protected Environment
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deploy:
+        description: Confirm that the delivery job may target production
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Delivery behind environment protection
+    if: ${{ inputs.confirm_deploy == true }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://example.invalid
+    steps:
+      - name: Explain the protected boundary
+        run: echo "Environment reviewers and wait timers belong in repository settings."
