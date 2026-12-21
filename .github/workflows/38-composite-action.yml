@@ -1,0 +1,20 @@
+name: 38 - Composite Action
+
+on:
+  push:
+    paths:
+      - '.github/actions/greet/**'
+      - '.github/workflows/38-composite-action.yml'
+  workflow_dispatch:
+
+jobs:
+  use-local-action:
+    name: Use a local composite Action
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Call the local action
+        uses: ./.github/actions/greet
+        with:
+          name: GitHub Actions learner
