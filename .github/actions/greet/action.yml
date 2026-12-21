@@ -1,0 +1,13 @@
+name: Greet learner
+description: A small local composite action that prints a greeting.
+inputs:
+  name:
+    description: Person to greet
+    required: true
+    default: learner
+runs:
+  using: composite
+  steps:
+    - name: Print greeting
+      shell: bash
+      run: echo "Hello, ${{ inputs.name }}! This came from a composite Action."
