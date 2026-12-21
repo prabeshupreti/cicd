@@ -1,0 +1,38 @@
+name: 34 - Host HTML on AWS S3
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deploy:
+        description: Confirm deployment to the configured S3 bucket
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+
+jobs:
+  deploy:
+    name: Sync the static HTML site to S3
+    if: ${{ inputs.confirm_deploy == true }}
+    runs-on: ubuntu-latest
+    environment: aws-static-site
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Configure short-lived AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Sync HTML files to the bucket
+        env:
+          S3_BUCKET: ${{ vars.AWS_STATIC_SITE_BUCKET }}
+        run: |
+          test -n "$S3_BUCKET" || { echo "Add AWS_STATIC_SITE_BUCKET as a repository variable." >&2; exit 1; }
+          aws s3 sync examples/StaticSite "s3://$S3_BUCKET" --delete
