@@ -1,0 +1,26 @@
+name: 50 - Parallel step group
+
+on:
+  workflow_dispatch:
+
+jobs:
+  parallel-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run independent tasks together
+        parallel:
+          - name: Inspect files
+            run: |
+              sleep 2
+              echo "files inspected" > files.txt
+          - name: Check system
+            run: |
+              sleep 2
+              uname -a > system.txt
+          - name: Prepare notes
+            run: |
+              sleep 2
+              echo "notes prepared" > notes.txt
+
+      - name: Continue after the whole group finishes
+        run: cat files.txt system.txt notes.txt
